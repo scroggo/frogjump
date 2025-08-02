@@ -1,6 +1,7 @@
 use crate::level::Level;
 use crate::message_screen::MessageScreen;
 use crate::tutorial::Tutorial;
+use godot::classes::notify::NodeNotification;
 use godot::classes::{AudioStreamPlayer, InputEvent};
 use godot::prelude::*;
 
@@ -20,6 +21,8 @@ struct Main {
     active_scene: Option<Gd<Node>>,
     // Packed version of current scene for reloading.
     active_scene_packed: Option<Gd<PackedScene>>,
+    // If audio was playing when the window lost focus, this is its position.
+    audio_position: Option<f32>,
     base: Base<Node>,
 }
 
@@ -33,6 +36,7 @@ impl INode for Main {
             bonus_level: None,
             active_scene: None,
             active_scene_packed: None,
+            audio_position: None,
             base,
         }
     }
@@ -48,6 +52,30 @@ impl INode for Main {
             }
         } else if event.is_action_pressed("NEXT") {
             self.load_next_scene();
+        }
+    }
+
+    fn on_notification(&mut self, what: NodeNotification) {
+        match what {
+            NodeNotification::WM_WINDOW_FOCUS_IN => {
+                if let Some(audio_position) = self.audio_position {
+                    if let Some(mut audio_stream_player) = self.audio_stream_player() {
+                        audio_stream_player
+                            .play_ex()
+                            .from_position(audio_position)
+                            .done();
+                    }
+                }
+            }
+            NodeNotification::WM_WINDOW_FOCUS_OUT => {
+                if let Some(mut audio_stream_player) = self.audio_stream_player() {
+                    if audio_stream_player.is_playing() {
+                        self.audio_position = Some(audio_stream_player.get_playback_position());
+                        audio_stream_player.stop();
+                    }
+                }
+            }
+            _ => (),
         }
     }
 }
