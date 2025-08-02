@@ -63,10 +63,7 @@ impl Main {
             // FIXME: This should perhaps be generalized/editable from the
             // editor, since we already have two `Main` nodes (one for the
             // game and one for testing), but I am not sure how best to do so.
-            if let Some(mut audio_stream_player) = self
-                .base()
-                .try_get_node_as::<AudioStreamPlayer>("AudioStreamPlayer")
-            {
+            if let Some(mut audio_stream_player) = self.audio_stream_player() {
                 // Start playing from the first playable level.
                 if self.scene_index >= 2 {
                     if !audio_stream_player.is_playing() {
@@ -79,6 +76,11 @@ impl Main {
         } else {
             godot_error!("Failed to load scene {}", self.scene_index);
         }
+    }
+
+    fn audio_stream_player(&self) -> Option<Gd<AudioStreamPlayer>> {
+        self.base()
+            .try_get_node_as::<AudioStreamPlayer>("AudioStreamPlayer")
     }
 
     fn load_packed_scene(&mut self, packed_scene: Gd<PackedScene>) {
