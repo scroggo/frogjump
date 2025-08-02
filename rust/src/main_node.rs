@@ -1,6 +1,7 @@
 use crate::level::Level;
 use crate::message_screen::MessageScreen;
 use crate::tutorial::Tutorial;
+use godot::classes::notify::NodeNotification;
 use godot::classes::{AudioStreamPlayer, InputEvent};
 use godot::prelude::*;
 
@@ -48,6 +49,22 @@ impl INode for Main {
             }
         } else if event.is_action_pressed("NEXT") {
             self.load_next_scene();
+        }
+    }
+
+    fn on_notification(&mut self, what: NodeNotification) {
+        match what {
+            NodeNotification::WM_WINDOW_FOCUS_IN => {
+                // if let Some(mut tree) = self.base().get_tree() {
+                //     tree.set_pause(false);
+                // }
+            }
+            NodeNotification::WM_WINDOW_FOCUS_OUT => {
+                if let Some(mut tree) = self.base().get_tree() {
+                    tree.set_pause(true);
+                }
+            }
+            _ => (),
         }
     }
 }
