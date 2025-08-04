@@ -1,6 +1,7 @@
 use crate::level::Level;
 use crate::message_screen::MessageScreen;
 use crate::tutorial::Tutorial;
+use godot::classes::notify::NodeNotification;
 use godot::classes::{AudioStreamPlayer, InputEvent};
 use godot::prelude::*;
 
@@ -49,6 +50,10 @@ impl INode for Main {
         } else if event.is_action_pressed("NEXT") {
             self.load_next_scene();
         }
+    }
+
+    fn on_notification(&mut self, what: NodeNotification) {
+        godot_print!("GODOT: {what:?}");
     }
 }
 
